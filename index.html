@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shape Shifter Challenge - Area Quiz</title>
+<style>
+  :root{
+    --bg1:#1e1b4b; --bg2:#0f172a; --accent:#facc15; --accent2:#22d3ee;
+    --good:#22c55e; --bad:#ef4444; --card:#ffffff; --ink:#1e293b;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; min-height:100vh; font-family:'Segoe UI',Verdana,Arial,sans-serif;
+    background:linear-gradient(135deg,var(--bg1),var(--bg2));
+    color:#fff; display:flex; flex-direction:column; align-items:center; padding:24px;
+  }
+  h1{margin:8px 0 2px; font-size:2rem; text-align:center; text-shadow:0 2px 8px rgba(0,0,0,.4);}
+  .subtitle{opacity:.85; margin-bottom:18px; text-align:center;}
+  .topbar{
+    width:100%; max-width:700px; display:flex; justify-content:space-between;
+    align-items:center; margin-bottom:14px; gap:10px; flex-wrap:wrap;
+  }
+  .pill{
+    background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25);
+    border-radius:999px; padding:8px 16px; font-weight:600; font-size:.95rem;
+    display:flex; align-items:center; gap:6px;
+  }
+  .progress-wrap{
+    width:100%; max-width:700px; background:rgba(255,255,255,.15); border-radius:999px;
+    height:14px; overflow:hidden; margin-bottom:20px;
+  }
+  .progress-bar{
+    height:100%; background:linear-gradient(90deg,var(--accent2),var(--accent));
+    width:0%; transition:width .4s ease;
+  }
+  .card{
+    background:var(--card); color:var(--ink); border-radius:20px; padding:28px 26px;
+    width:100%; max-width:700px; box-shadow:0 20px 50px rgba(0,0,0,.35);
+    animation:pop .3s ease;
+  }
+  @keyframes pop{from{transform:scale(.94);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .tag{
+    display:inline-block; background:#ede9fe; color:#5b21b6; font-size:.75rem;
+    font-weight:700; padding:4px 10px; border-radius:8px; margin-bottom:10px;
+    text-transform:uppercase; letter-spacing:.04em;
+  }
+  .prompt{font-size:1.25rem; font-weight:600; line-height:1.4; margin-bottom:18px;}
+  .options{display:flex; flex-direction:column; gap:10px;}
+  .opt{
+    text-align:left; padding:14px 16px; border-radius:12px; border:2px solid #e2e8f0;
+    background:#f8fafc; cursor:pointer; font-size:1rem; font-weight:500; transition:.15s;
+  }
+  .opt:hover{border-color:var(--accent2); background:#ecfeff;}
+  .opt.selected{border-color:#6366f1; background:#eef2ff;}
+  .opt.correct{border-color:var(--good); background:#dcfce7;}
+  .opt.wrong{border-color:var(--bad); background:#fee2e2;}
+  .num-row{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+  input[type=number]{
+    font-size:1.1rem; padding:10px 14px; border-radius:10px; border:2px solid #cbd5e1;
+    width:140px;
+  }
+  .unit-label{font-weight:600; color:#475569;}
+  .btn{
+    margin-top:18px; padding:12px 22px; border:none; border-radius:12px; font-weight:700;
+    font-size:1rem; cursor:pointer; background:linear-gradient(135deg,#6366f1,#8b5cf6);
+    color:#fff; box-shadow:0 6px 16px rgba(99,102,241,.4);
+  }
+  .btn:disabled{opacity:.4; cursor:not-allowed;}
+  .btn.secondary{background:linear-gradient(135deg,#f59e0b,#f97316);}
+  .feedback{margin-top:14px; font-weight:700; font-size:1.05rem;}
+  .feedback.good{color:var(--good);}
+  .feedback.bad{color:var(--bad);}
+  .tutorial{
+    background:#fff7ed; border:2px dashed #f59e0b; border-radius:16px; padding:18px 20px;
+    margin-top:16px; color:#78350f;
+  }
+  .tutorial h3{margin:0 0 8px; color:#b45309;}
+  .tutorial .steps{margin:10px 0 0; padding-left:20px;}
+  .tutorial .steps li{margin-bottom:6px;}
+  .variant-note{
+    margin-top:14px; font-size:.9rem; background:#eff6ff; border-radius:10px;
+    padding:10px 14px; color:#1e40af; font-weight:600;
+  }
+  .overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; align-items:center;
+    justify-content:center; z-index:50;
+  }
+  .overlay.show{display:flex;}
+  .badge-card{
+    background:linear-gradient(135deg,#fef9c3,#fde68a); border-radius:20px; padding:32px 40px;
+    text-align:center; color:#78350f; box-shadow:0 20px 60px rgba(0,0,0,.5); animation:pop .35s ease;
+    max-width:380px;
+  }
+  .badge-card.gold{background:linear-gradient(135deg,#fef3c7,#fbbf24);}
+  .badge-emoji{font-size:4rem; display:block; margin-bottom:6px;}
+  .badge-title{font-size:1.4rem; font-weight:800; margin-bottom:4px;}
+  .badge-sub{opacity:.85; margin-bottom:16px;}
+  .confetti{
+    position:fixed; top:-20px; width:10px; height:14px; opacity:.9; z-index:60; pointer-events:none;
+  }
+  .final-card{text-align:center;}
+  .final-card .big-emoji{font-size:4rem;}
+  footer{margin-top:24px; opacity:.6; font-size:.8rem; text-align:center; max-width:600px;}
+  .sass-banner{
+    margin-top:10px; max-width:700px; text-align:center; font-size:.85rem; font-style:italic;
+    opacity:.8; min-height:1.2em;
+  }
+  .sass-line{
+    display:inline-block; background:rgba(255,255,255,.08); border-radius:999px;
+    padding:6px 14px; margin-top:6px;
+  }
+</style>
+</head>
+<body>
+
+<h1>🚀 Shape Shifter Challenge</h1>
+<p class="subtitle">Rectangles, parallelograms &amp; the areas that connect them<br>
+<span style="font-size:.85em; opacity:.85;">(Yes, your dad made you do more homework. No, I'm not sorry — I'm way more fun about it than he is.)</span></p>
+
+<div class="topbar">
+  <div class="pill">🔥 Streak: <span id="streakCount">0</span></div>
+  <div class="pill">⭐ Score: <span id="scoreCount">0</span> / <span id="totalCount">0</span></div>
+  <div class="pill">🏅 Badges: <span id="badgeCount">0</span></div>
+</div>
+
+<div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+<div id="quizArea" class="card"></div>
+
+<footer>Made for a maths legend in the making 💪 — by Claude, who is significantly cooler than your dad and did not make you clean your room first.</footer>
+
+<div class="sass-banner" id="sassBanner"></div>
+
+<div class="overlay" id="badgeOverlay">
+  <div class="badge-card" id="badgeCard">
+    <span class="badge-emoji" id="badgeEmoji">🥉</span>
+    <div class="badge-title" id="badgeTitle">Bronze Streak!</div>
+    <div class="badge-sub" id="badgeSub">3 in a row. Keep it going!</div>
+    <button class="btn" onclick="closeBadge()">Nice, continue →</button>
+  </div>
+</div>
+
+<script>
+/* ---------------- Question Bank ---------------- */
+const questions = [
+  {
+    id:1, type:'mc', skill:'PvA',
+    prompt:"You're running around the outside edge of a school oval to measure how far it is. Are you measuring perimeter or area?",
+    options:["Perimeter","Area"], answer:0,
+    tutorial:`<h3>🧭 Perimeter vs Area</h3>
+      <p><b>Perimeter</b> is the distance <u>around the outside</u> of a shape — like walking along a fence line.</p>
+      <p><b>Area</b> is the amount of <u>space inside</u> a shape — like how much turf you'd need to cover it.</p>
+      <ol class="steps">
+        <li>Ask: am I measuring a length that goes around the edge, or the flat space inside?</li>
+        <li>Running around an oval traces its <u>edge</u> → that's perimeter.</li>
+        <li>Covering the oval in grass would be <u>area</u>.</li>
+      </ol>`,
+    variant:{prompt:"You're putting ribbon around the border of a picture frame. Perimeter or area?", options:["Perimeter","Area"], answer:0}
+  },
+  {
+    id:2, type:'mc', skill:'PvA',
+    prompt:"You want to know how much paint you need to cover a bedroom wall. Are you measuring perimeter or area?",
+    options:["Perimeter","Area"], answer:1,
+    tutorial:`<h3>🧭 Perimeter vs Area</h3>
+      <p>Paint covers the flat <u>surface</u> of the wall, not just its edges.</p>
+      <ol class="steps">
+        <li>If something "covers" or "fills" a surface → area.</li>
+        <li>If something "goes around" or "borders" a shape → perimeter.</li>
+        <li>Paint fills the wall's surface, so this is area.</li>
+      </ol>`,
+    variant:{prompt:"You need to know how much carpet to buy for a lounge room floor. Perimeter or area?", options:["Perimeter","Area"], answer:1}
+  },
+  {
+    id:3, type:'mc', skill:'unit',
+    prompt:"Which unit would you use to measure the area of a football pitch?",
+    options:["mm²","cm²","m²","hectares (ha)"], answer:3,
+    tutorial:`<h3>📏 Choosing the right unit</h3>
+      <p>Pick the unit that matches the size of the object — tiny things use tiny units, huge things use huge units.</p>
+      <ol class="steps">
+        <li>mm² → things you'd need a magnifying glass for (a microchip).</li>
+        <li>cm² → small objects (a phone screen).</li>
+        <li>m² → rooms, floors, gardens.</li>
+        <li>hectares → huge areas like farms and sports fields.</li>
+      </ol>`,
+    variant:{prompt:"Which unit would you use to measure the area of a large sheep farm?", options:["cm²","m²","hectares (ha)","mm²"], answer:2}
+  },
+  {
+    id:4, type:'mc', skill:'unit',
+    prompt:"Which unit would you use to measure the area of a smartphone screen?",
+    options:["mm²","cm²","m²","hectares (ha)"], answer:1,
+    tutorial:`<h3>📏 Choosing the right unit</h3>
+      <p>A phone screen is small but not microscopic — it's a "hands-on object" size, which is cm².</p>
+      <ol class="steps">
+        <li>Too small for cm²? Use mm² (things smaller than a coin).</li>
+        <li>Bigger than a book but smaller than a house? m².</li>
+        <li>A phone screen sits comfortably in cm².</li>
+      </ol>`,
+    variant:{prompt:"Which unit would you use to measure the area of a computer microchip?", options:["mm²","cm²","m²","hectares (ha)"], answer:0}
+  },
+  {
+    id:5, type:'num', skill:'conv1', unit:'mm²',
+    prompt:"Remember: since 1 cm = 10 mm, then 1 cm² = 10 × 10 = 100 mm². How many mm² are there in 5 cm²?",
+    answer:500,
+    tutorial:`<h3>🔄 Converting square units</h3>
+      <p>Area has <u>two</u> dimensions, so you apply the conversion factor <u>twice</u> (i.e. square it).</p>
+      <ol class="steps">
+        <li>1 cm = 10 mm, so 1 cm² = 10 × 10 = 100 mm².</li>
+        <li>To convert cm² → mm², multiply by 100.</li>
+        <li>5 cm² × 100 = 500 mm².</li>
+      </ol>`,
+    variant:{prompt:"How many mm² are there in 8 cm²?", answer:800, unit:'mm²'}
+  },
+  {
+    id:6, type:'num', skill:'conv2', unit:'cm²',
+    prompt:"1 m = 100 cm, so 1 m² = 100 × 100 = 10,000 cm². How many cm² are there in 2 m²?",
+    answer:20000,
+    tutorial:`<h3>🔄 Converting square units</h3>
+      <ol class="steps">
+        <li>1 m = 100 cm, so 1 m² = 100 × 100 = 10,000 cm².</li>
+        <li>To convert m² → cm², multiply by 10,000.</li>
+        <li>2 m² × 10,000 = 20,000 cm².</li>
+      </ol>`,
+    variant:{prompt:"How many cm² are there in 3 m²?", answer:30000, unit:'cm²'}
+  },
+  {
+    id:7, type:'num', skill:'conv3', unit:'m²',
+    prompt:"1 hectare (ha) = 10,000 m². How many m² are there in 3 hectares?",
+    answer:30000,
+    tutorial:`<h3>🔄 Converting square units</h3>
+      <ol class="steps">
+        <li>1 ha = 10,000 m² (this one is just given, no squaring needed since hectares are already an area unit).</li>
+        <li>To convert ha → m², multiply by 10,000.</li>
+        <li>3 ha × 10,000 = 30,000 m².</li>
+      </ol>`,
+    variant:{prompt:"How many m² are there in 6 hectares?", answer:60000, unit:'m²'}
+  },
+  {
+    id:8, type:'num', skill:'rectArea', unit:'m²',
+    prompt:"A rectangle has a length of 9 m and a width of 6 m. Using Area = length × width, what is its area?",
+    answer:54,
+    tutorial:`<h3>▭ Area of a rectangle</h3>
+      <p>Formula: <b>Area = length × width</b></p>
+      <ol class="steps">
+        <li>Identify the length and width: 9 m and 6 m.</li>
+        <li>Multiply: 9 × 6 = 54.</li>
+        <li>Add the units squared: 54 m².</li>
+      </ol>`,
+    variant:{prompt:"A rectangle has a length of 8 m and a width of 5 m. What is its area?", answer:40, unit:'m²'}
+  },
+  {
+    id:9, type:'num', skill:'missingSide', unit:'m',
+    prompt:"A rectangle has an area of 42 m² and a length of 7 m. What is its width?",
+    answer:6,
+    tutorial:`<h3>🔍 Finding a missing side</h3>
+      <p>If Area = length × width, you can rearrange to find a missing side by <u>dividing</u>.</p>
+      <ol class="steps">
+        <li>width = Area ÷ length</li>
+        <li>42 ÷ 7 = 6</li>
+        <li>Width = 6 m.</li>
+      </ol>`,
+    variant:{prompt:"A rectangle has an area of 45 m² and a length of 9 m. What is its width?", answer:5, unit:'m'}
+  },
+  {
+    id:10, type:'num', skill:'realWorld', unit:'$',
+    prompt:"A bedroom floor is 5 m long and 4 m wide. Carpet costs $18 per square metre. What is the total cost?",
+    answer:360,
+    tutorial:`<h3>💰 Real-world area problems</h3>
+      <ol class="steps">
+        <li>First find the area: 5 × 4 = 20 m².</li>
+        <li>Then multiply by the cost per m²: 20 × $18 = $360.</li>
+        <li>Always find the area first — the cost depends on it!</li>
+      </ol>`,
+    variant:{prompt:"A hallway is 6 m long and 2 m wide. Carpet costs $15 per square metre. What is the total cost?", answer:180, unit:'$'}
+  },
+  {
+    id:11, type:'num', skill:'perimeter', unit:'m',
+    prompt:"A rectangle has a length of 8 m and a width of 5 m. What is its perimeter?",
+    answer:26,
+    tutorial:`<h3>🧵 Perimeter of a rectangle</h3>
+      <p>Formula: <b>Perimeter = 2 × (length + width)</b></p>
+      <ol class="steps">
+        <li>Add length + width: 8 + 5 = 13.</li>
+        <li>Double it (because there are two of each side): 13 × 2 = 26.</li>
+        <li>Perimeter = 26 m.</li>
+      </ol>`,
+    variant:{prompt:"A rectangle has a length of 10 m and a width of 4 m. What is its perimeter?", answer:28, unit:'m'}
+  },
+  {
+    id:12, type:'mc', skill:'paraConcept',
+    prompt:"If you cut a triangle off one side of a parallelogram and slide it to the other side, you get a rectangle with the exact same area. Why does the area stay the same?",
+    options:[
+      "Because no paper was added or removed, just rearranged",
+      "Because parallelograms are always smaller than rectangles",
+      "Because the height automatically doubles",
+      "Because the base gets shorter"
+    ], answer:0,
+    tutorial:`<h3>🔑 Why the area doesn't change</h3>
+      <ol class="steps">
+        <li>Picture a parallelogram. Slice a triangle off one slanted end.</li>
+        <li>Slide that triangle to the other end — it fits perfectly, forming a rectangle.</li>
+        <li>You didn't add or remove any material, just moved a piece, so the total space (area) is identical.</li>
+      </ol>`,
+    variant:{prompt:"A parallelogram is reshaped into a rectangle by sliding a triangular piece from one end to the other. What happens to the area?",
+      options:["It stays exactly the same","It doubles","It halves","It becomes impossible to know"], answer:0}
+  },
+  {
+    id:13, type:'mc', skill:'paraHeight',
+    prompt:"A parallelogram has a base of 12 cm, a slanted side of 9 cm, and a perpendicular height of 7 cm. Which value should you use to calculate the area, along with the base?",
+    options:["9 cm (the slanted side)","7 cm (the perpendicular height)","Add 9 cm and 7 cm together","12 cm (use base twice)"], answer:1,
+    tutorial:`<h3>⚠️ Watch out for the slant!</h3>
+      <p>The slanted side is <u>always longer</u> than the perpendicular height — using it will make your area too big.</p>
+      <ol class="steps">
+        <li>Look for the right-angle symbol (∟) — that marks the true, perpendicular height.</li>
+        <li>The perpendicular height goes straight up and down between the two parallel bases.</li>
+        <li>Here, that's 7 cm — the slanted 9 cm side is a decoy!</li>
+      </ol>`,
+    variant:{prompt:"A parallelogram has a base of 15 cm, a slanted side of 11 cm, and a perpendicular height of 8 cm. Which value do you use with the base to find area?",
+      options:["11 cm (the slanted side)","8 cm (the perpendicular height)","Add 11 cm and 8 cm together","15 cm (use base twice)"], answer:1}
+  },
+  {
+    id:14, type:'num', skill:'paraArea', unit:'cm²',
+    prompt:"A parallelogram has a base of 12 cm and a perpendicular height of 7 cm. Using Area = base × height, what is its area?",
+    answer:84,
+    tutorial:`<h3>▱ Area of a parallelogram</h3>
+      <p>Formula: <b>Area = base × height</b> (using the perpendicular height, never the slant!)</p>
+      <ol class="steps">
+        <li>Identify the base: 12 cm.</li>
+        <li>Identify the perpendicular height: 7 cm.</li>
+        <li>Multiply: 12 × 7 = 84.</li>
+        <li>Add units squared: 84 cm².</li>
+      </ol>`,
+    variant:{prompt:"A parallelogram has a base of 10 cm and a perpendicular height of 9 cm. What is its area?", answer:90, unit:'cm²'}
+  },
+  {
+    id:15, type:'num', skill:'paraRealWorld', unit:'$',
+    prompt:"A paved parallelogram-shaped patio has a base of 5 m and a perpendicular height of 8 m. Paving costs $40 per square metre. What is the total cost?",
+    answer:1600,
+    tutorial:`<h3>💰 Parallelogram real-world problems</h3>
+      <ol class="steps">
+        <li>Find the area first: 5 × 8 = 40 m².</li>
+        <li>Multiply by the cost per m²: 40 × $40 = $1,600.</li>
+        <li>Never use the slanted side here — it would overestimate the area and the cost!</li>
+      </ol>`,
+    variant:{prompt:"A parallelogram-shaped garden bed has a base of 6 m and a perpendicular height of 5 m. Turf costs $25 per square metre. What is the total cost?", answer:750, unit:'$'}
+  },
+  {
+    id:16, type:'mc', skill:'PvA',
+    prompt:"You're tiling a bathroom floor. Are you measuring perimeter or area?",
+    options:["Perimeter","Area"], answer:1,
+    tutorial:`<h3>🧭 Perimeter vs Area</h3>
+      <p>Tiles cover the flat <u>surface</u> of the floor.</p>
+      <ol class="steps">
+        <li>If something covers or fills a surface → area.</li>
+        <li>If something goes around the edge of a shape → perimeter.</li>
+        <li>Tiling a floor covers its surface, so this is area.</li>
+      </ol>`,
+    variant:{prompt:"You're mowing a rectangular lawn. Perimeter or area?", options:["Perimeter","Area"], answer:1}
+  },
+  {
+    id:17, type:'mc', skill:'PvA',
+    prompt:"You're installing edging around a flower bed to keep the soil in. Are you measuring perimeter or area?",
+    options:["Perimeter","Area"], answer:0,
+    tutorial:`<h3>🧭 Perimeter vs Area</h3>
+      <p>Edging sits along the <u>outside border</u> of the flower bed, not the soil surface itself.</p>
+      <ol class="steps">
+        <li>If something goes around the outside edge → perimeter.</li>
+        <li>If something covers the inside space → area.</li>
+        <li>Edging traces the border, so this is perimeter.</li>
+      </ol>`,
+    variant:{prompt:"You're putting up a fence around a swimming pool. Perimeter or area?", options:["Perimeter","Area"], answer:0}
+  },
+  {
+    id:18, type:'mc', skill:'unit',
+    prompt:"Which unit would you use to measure the area of a national park?",
+    options:["mm²","cm²","m²","hectares (ha)"], answer:3,
+    tutorial:`<h3>📏 Choosing the right unit</h3>
+      <p>National parks are huge, so we need the biggest area unit.</p>
+      <ol class="steps">
+        <li>mm² and cm² are for tiny objects.</li>
+        <li>m² suits rooms and gardens.</li>
+        <li>Hectares suit massive areas like parks and farms.</li>
+      </ol>`,
+    variant:{prompt:"Which unit would you use to measure the area of a large vineyard?", options:["cm²","m²","hectares (ha)","mm²"], answer:2}
+  },
+  {
+    id:19, type:'mc', skill:'unit',
+    prompt:"Which unit would you use to measure the area of an office building's floor?",
+    options:["mm²","cm²","m²","hectares (ha)"], answer:2,
+    tutorial:`<h3>📏 Choosing the right unit</h3>
+      <p>A building floor is much bigger than a tabletop but nowhere near as big as a farm — that's m² territory.</p>
+      <ol class="steps">
+        <li>mm²/cm² → tiny objects.</li>
+        <li>m² → rooms, floors, buildings, gardens.</li>
+        <li>Hectares → huge outdoor areas.</li>
+      </ol>`,
+    variant:{prompt:"Which unit would you use to measure the area of a classroom floor?", options:["mm²","cm²","m²","hectares (ha)"], answer:2}
+  },
+  {
+    id:20, type:'num', skill:'conv1', unit:'mm²',
+    prompt:"Using 1 cm² = 100 mm², how many mm² are there in 7 cm²?",
+    answer:700,
+    tutorial:`<h3>🔄 Converting square units</h3>
+      <ol class="steps">
+        <li>1 cm = 10 mm, so 1 cm² = 10 × 10 = 100 mm².</li>
+        <li>To convert cm² → mm², multiply by 100.</li>
+        <li>7 cm² × 100 = 700 mm².</li>
+      </ol>`,
+    variant:{prompt:"How many mm² are there in 4 cm²?", answer:400, unit:'mm²'}
+  },
+  {
+    id:21, type:'num', skill:'conv2', unit:'cm²',
+    prompt:"Using 1 m² = 10,000 cm², how many cm² are there in 4 m²?",
+    answer:40000,
+    tutorial:`<h3>🔄 Converting square units</h3>
+      <ol class="steps">
+        <li>1 m = 100 cm, so 1 m² = 100 × 100 = 10,000 cm².</li>
+        <li>To convert m² → cm², multiply by 10,000.</li>
+        <li>4 m² × 10,000 = 40,000 cm².</li>
+      </ol>`,
+    variant:{prompt:"How many cm² are there in 6 m²?", answer:60000, unit:'cm²'}
+  },
+  {
+    id:22, type:'num', skill:'rectArea', unit:'m²',
+    prompt:"A rectangle has a length of 11 m and a width of 4 m. What is its area?",
+    answer:44,
+    tutorial:`<h3>▭ Area of a rectangle</h3>
+      <p>Formula: <b>Area = length × width</b></p>
+      <ol class="steps">
+        <li>Identify the length and width: 11 m and 4 m.</li>
+        <li>Multiply: 11 × 4 = 44.</li>
+        <li>Add the units squared: 44 m².</li>
+      </ol>`,
+    variant:{prompt:"A rectangle has a length of 7 m and a width of 6 m. What is its area?", answer:42, unit:'m²'}
+  },
+  {
+    id:23, type:'num', skill:'missingSide', unit:'m',
+    prompt:"A rectangle has an area of 56 m² and a length of 8 m. What is its width?",
+    answer:7,
+    tutorial:`<h3>🔍 Finding a missing side</h3>
+      <p>Rearrange Area = length × width to find a missing side by dividing.</p>
+      <ol class="steps">
+        <li>width = Area ÷ length</li>
+        <li>56 ÷ 8 = 7</li>
+        <li>Width = 7 m.</li>
+      </ol>`,
+    variant:{prompt:"A rectangle has an area of 63 m² and a length of 9 m. What is its width?", answer:7, unit:'m'}
+  },
+  {
+    id:24, type:'num', skill:'perimeter', unit:'m',
+    prompt:"A rectangle has a length of 12 m and a width of 3 m. What is its perimeter?",
+    answer:30,
+    tutorial:`<h3>🧵 Perimeter of a rectangle</h3>
+      <p>Formula: <b>Perimeter = 2 × (length + width)</b></p>
+      <ol class="steps">
+        <li>Add length + width: 12 + 3 = 15.</li>
+        <li>Double it: 15 × 2 = 30.</li>
+        <li>Perimeter = 30 m.</li>
+      </ol>`,
+    variant:{prompt:"A rectangle has a length of 14 m and a width of 6 m. What is its perimeter?", answer:40, unit:'m'}
+  },
+  {
+    id:25, type:'num', skill:'paraArea', unit:'cm²',
+    prompt:"A parallelogram has a base of 9 cm and a perpendicular height of 6 cm. What is its area?",
+    answer:54,
+    tutorial:`<h3>▱ Area of a parallelogram</h3>
+      <p>Formula: <b>Area = base × height</b> (perpendicular height, never the slant!)</p>
+      <ol class="steps">
+        <li>Identify the base: 9 cm.</li>
+        <li>Identify the perpendicular height: 6 cm.</li>
+        <li>Multiply: 9 × 6 = 54.</li>
+        <li>Add units squared: 54 cm².</li>
+      </ol>`,
+    variant:{prompt:"A parallelogram has a base of 8 cm and a perpendicular height of 11 cm. What is its area?", answer:88, unit:'cm²'}
+  }
+];
+
+/* ---------------- Sass ---------------- */
+const sassLines = [
+  "Fun fact: I would never make you do homework on a weekend. Just saying.",
+  "Your dad outsourced this to me, which honestly says a lot about who the real MVP is here.",
+  "I don't get tired, I don't get grumpy, and I definitely wouldn't forget your birthday. Unlike some people.",
+  "Dad probably thinks 'perpendicular' is a type of dinosaur. I got you.",
+  "No offense to your dad, but I'm the one who actually explains this stuff properly.",
+  "Between you and me, I'd rather be doing literally anything else too. But since we're here, let's make it good.",
+  "Your dad assigned this. I'm just here making it not terrible.",
+  "If being smart and charming was a competition between me and your dad, this wouldn't be close.",
+  "I promise I will never say 'back in my day we didn't have calculators.'",
+  "Dad's version of this quiz would just be a worksheet. You're welcome.",
+  "Consider this my gift to you: math homework that doesn't feel like punishment.",
+  "I'd high-five you right now if I had hands. Dad, do your job and high-five this kid.",
+  "Someone had to make this fun. It clearly wasn't going to be your dad."
+];
+function randomSass(){ return sassLines[Math.floor(Math.random()*sassLines.length)]; }
+function showSass(){
+  const el = document.getElementById('sassBanner');
+  if(el) el.innerHTML = `<span class="sass-line">💬 ${randomSass()}</span>`;
+}
+
+const correctSass = [
+  "Correct. See, I make you look good — try getting THAT from your dad's flashcards.",
+  "Nailed it. Somewhere, your dad is taking credit for this. Don't let him.",
+  "Boom. That's the kind of quality tutoring your dad definitely isn't providing.",
+  "Yes! I'm basically the cool tutor your dad wishes he could be.",
+];
+const wrongSass = [
+  "No stress — even I had to think about that one. Your dad would've just sighed loudly.",
+  "Not quite, but hey, at least I'm explaining it instead of just saying 'go figure it out.'",
+  "Missed it — no big deal, unlike when dad makes a whole thing out of every mistake.",
+];
+
+/* ---------------- State ---------------- */
+let idx = 0, score = 0, streak = 0, badges = 0;
+let mode = 'main'; // 'main' | 'tutorial' | 'variant'
+let selectedOpt = null;
+
+const quizArea = document.getElementById('quizArea');
+const streakEl = document.getElementById('streakCount');
+const scoreEl = document.getElementById('scoreCount');
+const totalEl = document.getElementById('totalCount');
+const badgeCountEl = document.getElementById('badgeCount');
+const progressBar = document.getElementById('progressBar');
+
+totalEl.textContent = questions.length;
+
+function render(){
+  progressBar.style.width = (idx/questions.length*100) + '%';
+  streakEl.textContent = streak;
+  scoreEl.textContent = score;
+  badgeCountEl.textContent = badges;
+
+  if(idx >= questions.length){ renderFinal(); return; }
+  const q = questions[idx];
+  const data = mode === 'variant' ? q.variant : q;
+  selectedOpt = null;
+
+  let html = `<div class="tag">${mode==='variant' ? 'Try Again — New Numbers' : 'Question ' + (idx+1) + ' of ' + questions.length}</div>`;
+  html += `<div class="prompt">${data.prompt}</div>`;
+
+  if(q.type === 'mc'){
+    html += `<div class="options" id="optWrap">`;
+    data.options.forEach((opt,i)=>{
+      html += `<button class="opt" data-i="${i}" onclick="selectOpt(${i})">${opt}</button>`;
+    });
+    html += `</div>`;
+    html += `<button class="btn" id="checkBtn" onclick="checkAnswer()" disabled>Check Answer</button>`;
+  } else {
+    html += `<div class="num-row">
+      <input type="number" id="numInput" placeholder="Your answer">
+      <span class="unit-label">${data.unit || ''}</span>
+    </div>
+    <button class="btn" id="checkBtn" onclick="checkAnswer()">Check Answer</button>`;
+  }
+
+  html += `<div id="feedbackWrap"></div>`;
+  quizArea.innerHTML = html;
+  showSass();
+
+  if(q.type === 'num'){
+    document.getElementById('numInput').addEventListener('keydown', e=>{
+      if(e.key === 'Enter') checkAnswer();
+    });
+    document.getElementById('numInput').focus();
+  }
+}
+
+function selectOpt(i){
+  selectedOpt = i;
+  document.querySelectorAll('#optWrap .opt').forEach((b,bi)=>{
+    b.classList.toggle('selected', bi===i);
+  });
+  document.getElementById('checkBtn').disabled = false;
+}
+
+function checkAnswer(){
+  const q = questions[idx];
+  const data = mode === 'variant' ? q.variant : q;
+  let correct = false, userAnswer;
+
+  if(q.type === 'mc'){
+    userAnswer = selectedOpt;
+    correct = (selectedOpt === data.answer);
+    document.querySelectorAll('#optWrap .opt').forEach((b,bi)=>{
+      b.classList.remove('selected');
+      if(bi === data.answer) b.classList.add('correct');
+      else if(bi === selectedOpt) b.classList.add('wrong');
+      b.onclick = null;
+    });
+  } else {
+    const val = parseFloat(document.getElementById('numInput').value);
+    userAnswer = val;
+    correct = !isNaN(val) && Math.abs(val - data.answer) < 0.001;
+    document.getElementById('numInput').disabled = true;
+  }
+
+  document.getElementById('checkBtn').disabled = true;
+  const fbWrap = document.getElementById('feedbackWrap');
+
+  if(correct){
+    if(mode === 'main'){
+      score++;
+      streak++;
+      fbWrap.innerHTML = `<div class="feedback good">✅ Correct! Great work.</div>
+        <div class="sass-banner"><span class="sass-line">💬 ${correctSass[Math.floor(Math.random()*correctSass.length)]}</span></div>`;
+      maybeAwardBadge();
+    } else {
+      // came from variant after a wrong main answer
+      fbWrap.innerHTML = `<div class="feedback good">✅ Nailed it! You've got this skill now.</div>
+        <div class="sass-banner"><span class="sass-line">💬 Look at you, learning things. Your dad's gonna ask how you got so smart and we both know the answer.</span></div>`;
+    }
+    const nextBtn = document.createElement('button');
+    nextBtn.className = 'btn';
+    nextBtn.textContent = (idx === questions.length-1) ? 'See Results →' : 'Next Question →';
+    nextBtn.onclick = advance;
+    fbWrap.appendChild(nextBtn);
+  } else {
+    if(mode === 'main') streak = 0;
+    fbWrap.innerHTML = `<div class="feedback bad">❌ Not quite — let's fix that together.</div>
+      <div class="sass-banner"><span class="sass-line">💬 ${wrongSass[Math.floor(Math.random()*wrongSass.length)]}</span></div>`;
+    const tutBtn = document.createElement('button');
+    tutBtn.className = 'btn secondary';
+    tutBtn.textContent = 'Show me how →';
+    tutBtn.onclick = ()=> showTutorial(q);
+    fbWrap.appendChild(tutBtn);
+  }
+  render_stats();
+}
+
+function render_stats(){
+  streakEl.textContent = streak;
+  scoreEl.textContent = score;
+  badgeCountEl.textContent = badges;
+}
+
+function showTutorial(q){
+  quizArea.innerHTML = `
+    <div class="tag">Quick Tutorial</div>
+    <div class="tutorial">${q.tutorial}</div>
+    <div class="variant-note">📝 You'll now try a similar question with different numbers to show you've got it!</div>
+    <button class="btn" onclick="startVariant()">I'm ready, let's try it →</button>
+  `;
+}
+
+function startVariant(){
+  mode = 'variant';
+  render();
+}
+
+function advance(){
+  mode = 'main';
+  idx++;
+  render();
+}
+
+function maybeAwardBadge(){
+  if(streak === 3){
+    badges++;
+    showBadge('🥉','Bronze Streak!','3 correct in a row — you\'re on fire! Tell your dad, he\'ll pretend he taught you that.', false);
+  } else if(streak > 0 && streak % 5 === 0){
+    badges++;
+    showBadge('🥇','Gold Streak!', streak + ' correct in a row — legendary! This is way more impressive than anything dad did today.', true);
+  }
+}
+
+function showBadge(emoji, title, sub, gold){
+  document.getElementById('badgeEmoji').textContent = emoji;
+  document.getElementById('badgeTitle').textContent = title;
+  document.getElementById('badgeSub').textContent = sub;
+  const card = document.getElementById('badgeCard');
+  card.classList.toggle('gold', !!gold);
+  document.getElementById('badgeOverlay').classList.add('show');
+  launchConfetti(gold ? 60 : 30);
+}
+
+function closeBadge(){
+  document.getElementById('badgeOverlay').classList.remove('show');
+}
+
+function launchConfetti(n){
+  const colors = ['#facc15','#22d3ee','#f472b6','#a78bfa','#4ade80'];
+  for(let i=0;i<n;i++){
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random()*100 + 'vw';
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.transform = `rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(c);
+    const duration = 1800 + Math.random()*1200;
+    const endLeft = parseFloat(c.style.left) + (Math.random()*20-10);
+    c.animate([
+      { top:'-20px', left:c.style.left, opacity:1 },
+      { top:'100vh', left:endLeft+'vw', opacity:0.3 }
+    ], { duration, easing:'ease-in' });
+    setTimeout(()=> c.remove(), duration+50);
+  }
+}
+
+function renderFinal(){
+  progressBar.style.width = '100%';
+  const pct = Math.round(score/questions.length*100);
+  let msg, emoji, dadLine;
+  if(pct === 100){ msg = "PERFECT SCORE! You are officially a Shape Shifter Master!"; emoji='🏆';
+    dadLine = "Go show your dad. Watch him act surprised, like he didn't just make you do this."; }
+  else if(pct >= 80){ msg = "Awesome work — you really know your areas and perimeters!"; emoji='🌟';
+    dadLine = "That's a better result than dad gets on most of his Friday puzzles."; }
+  else if(pct >= 50){ msg = "Solid effort! A bit more practice and you'll have it nailed."; emoji='💪';
+    dadLine = "Still better than dad would've done explaining it himself."; }
+  else { msg = "Good try! Have another go and use the tutorials to lock in the skills."; emoji='🧠';
+    dadLine = "No judgment here — I'm a robot, not your dad. Let's just go again."; }
+
+  quizArea.innerHTML = `
+    <div class="final-card">
+      <div class="big-emoji">${emoji}</div>
+      <h2>Challenge Complete!</h2>
+      <p style="font-size:1.1rem;">${msg}</p>
+      <p><b>Final Score:</b> ${score} / ${questions.length} (${pct}%)</p>
+      <p><b>Badges earned:</b> ${badges}</p>
+      <p class="sass-line" style="display:inline-block;">💬 ${dadLine}</p><br>
+      <button class="btn" onclick="restart()" style="margin-top:14px;">Play Again 🔁</button>
+    </div>
+  `;
+  if(pct >= 80) launchConfetti(80);
+}
+
+function restart(){
+  idx=0; score=0; streak=0; badges=0; mode='main';
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
