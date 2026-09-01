@@ -110,6 +110,24 @@
     display:inline-block; background:rgba(255,255,255,.08); border-radius:999px;
     padding:6px 14px; margin-top:6px;
   }
+  .roast-box{
+    margin-top:16px; background:#fff; border:3px dashed #dc2626; border-radius:14px;
+    padding:14px 16px; text-align:left;
+  }
+  .roast-label{
+    font-weight:800; color:#dc2626; font-size:.8rem; text-transform:uppercase;
+    letter-spacing:.03em; margin-bottom:6px; text-align:center;
+  }
+  .roast-text{font-weight:600; color:#450a0a; font-size:.95rem;}
+  .roast-final-box{
+    margin:18px auto; max-width:520px; background:#fff; border:3px dashed #dc2626;
+    border-radius:16px; padding:18px 20px; text-align:center;
+  }
+  .roast-final-label{
+    font-weight:800; color:#dc2626; font-size:1rem; text-transform:uppercase;
+    letter-spacing:.03em; margin-bottom:10px;
+  }
+  .roast-final-text{font-weight:600; color:#450a0a; font-size:1.05rem; min-height:2.4em;}
 </style>
 </head>
 <body>
@@ -137,6 +155,10 @@
     <span class="badge-emoji" id="badgeEmoji">🥉</span>
     <div class="badge-title" id="badgeTitle">Bronze Streak!</div>
     <div class="badge-sub" id="badgeSub">3 in a row. Keep it going!</div>
+    <div class="roast-box">
+      <div class="roast-label">🎁 BONUS REWARD UNLOCKED: DAD ROAST 🎁</div>
+      <div class="roast-text" id="badgeRoastText"></div>
+    </div>
     <button class="btn" onclick="closeBadge()">Nice, continue →</button>
   </div>
 </div>
@@ -472,24 +494,229 @@ const questions = [
         <li>Add units squared: 54 cm².</li>
       </ol>`,
     variant:{prompt:"A parallelogram has a base of 8 cm and a perpendicular height of 11 cm. What is its area?", answer:88, unit:'cm²'}
+  },
+  {
+    id:26, type:'num', skill:'perimIrregular', unit:'m',
+    prompt:"An L-shaped garden has sides (going around): 8 m, 5 m, 3 m, 2 m, 5 m, 3 m. What is its perimeter?",
+    answer:26,
+    tutorial:`<h3>🧵 Perimeter of irregular shapes</h3>
+      <p>Perimeter is always just the distance <u>all the way around the outside</u> — it doesn't matter how weird the shape is.</p>
+      <ol class="steps">
+        <li>Go around the shape and add up every single side length.</li>
+        <li>8 + 5 + 3 + 2 + 5 + 3 = 26.</li>
+        <li>Perimeter = 26 m. No formula needed — just careful adding!</li>
+      </ol>`,
+    variant:{prompt:"An irregular shape has sides (going around): 6 m, 4 m, 2 m, 1 m, 4 m, 3 m. What is its perimeter?", answer:20, unit:'m'}
+  },
+  {
+    id:27, type:'num', skill:'perimIrregular2', unit:'cm',
+    prompt:"A rectangle has two sides missing. You know the top is 12 cm, the right side is 5 cm, and the shape is a regular rectangle. What is the perimeter?",
+    answer:34,
+    tutorial:`<h3>🧵 Filling in missing sides</h3>
+      <p>In a rectangle, opposite sides are always equal — so if you know one length and one width, you know all four sides.</p>
+      <ol class="steps">
+        <li>Top = bottom = 12 cm. Side = other side = 5 cm.</li>
+        <li>Perimeter = 2 × (12 + 5) = 2 × 17 = 34.</li>
+        <li>Perimeter = 34 cm.</li>
+      </ol>`,
+    variant:{prompt:"A rectangle has a top side of 9 cm and a right side of 6 cm. What is its perimeter?", answer:30, unit:'cm'}
+  },
+  {
+    id:28, type:'mc', skill:'triConcept',
+    prompt:"You cut a parallelogram in half along a diagonal. What two identical shapes do you get, and what does that tell you about a triangle's area?",
+    options:[
+      "Two triangles — so a triangle's area is half of a parallelogram with the same base and height",
+      "Two squares — so a triangle's area equals a square's area",
+      "Two triangles — so a triangle's area is double the parallelogram's area",
+      "Two rectangles — triangles aren't related to parallelograms"
+    ], answer:0,
+    tutorial:`<h3>🔑 Where the triangle formula comes from</h3>
+      <ol class="steps">
+        <li>Take a parallelogram and slice it in half along a diagonal.</li>
+        <li>You get two identical (congruent) triangles.</li>
+        <li>Since the parallelogram's area is base × height, each triangle is exactly HALF of that: Area = ½ × base × height.</li>
+      </ol>`,
+    variant:{prompt:"A parallelogram has an area of 60 cm² and is cut in half along its diagonal into two identical triangles. What is the area of each triangle?",
+      options:["30 cm²","60 cm²","120 cm²","15 cm²"], answer:0}
+  },
+  {
+    id:29, type:'mc', skill:'triHeight',
+    prompt:"A triangle has a base of 10 cm, a slanted side of 8 cm, and a perpendicular height of 6 cm. Which value do you use with the base to find the area?",
+    options:["8 cm (the slanted side)","6 cm (the perpendicular height)","Add 8 cm and 6 cm together","10 cm (use base twice)"], answer:1,
+    tutorial:`<h3>⚠️ Same trap as parallelograms!</h3>
+      <p>Just like with parallelograms, a triangle's slanted side is NOT the height. You need the height that meets the base at a right angle (∟).</p>
+      <ol class="steps">
+        <li>Find the right-angle mark — that shows the true perpendicular height.</li>
+        <li>Here, that's 6 cm.</li>
+        <li>The 8 cm slanted side is a decoy — never use it in the area formula.</li>
+      </ol>`,
+    variant:{prompt:"A triangle has a base of 14 cm, a slanted side of 10 cm, and a perpendicular height of 7 cm. Which value do you use with the base to find area?",
+      options:["10 cm (the slanted side)","7 cm (the perpendicular height)","Add 10 cm and 7 cm together","14 cm (use base twice)"], answer:1}
+  },
+  {
+    id:30, type:'num', skill:'triArea', unit:'cm²',
+    prompt:"A triangle has a base of 8 cm and a perpendicular height of 5 cm. Using Area = ½ × base × height, what is its area?",
+    answer:20,
+    tutorial:`<h3>▲ Area of a triangle</h3>
+      <p>Formula: <b>Area = ½ × base × height</b></p>
+      <ol class="steps">
+        <li>Multiply base × height first: 8 × 5 = 40.</li>
+        <li>Then halve it: 40 ÷ 2 = 20.</li>
+        <li>Area = 20 cm². Forgetting to halve is the #1 mistake — don't be that guy.</li>
+      </ol>`,
+    variant:{prompt:"A triangle has a base of 12 cm and a perpendicular height of 9 cm. What is its area?", answer:54, unit:'cm²'}
+  },
+  {
+    id:31, type:'num', skill:'triArea2', unit:'m²',
+    prompt:"A triangular sail has a base of 6 m and a perpendicular height of 4 m. What is its area?",
+    answer:12,
+    tutorial:`<h3>▲ Area of a triangle</h3>
+      <ol class="steps">
+        <li>Area = ½ × base × height.</li>
+        <li>½ × 6 × 4 = ½ × 24 = 12.</li>
+        <li>Area = 12 m².</li>
+      </ol>`,
+    variant:{prompt:"A triangular garden bed has a base of 10 m and a perpendicular height of 3 m. What is its area?", answer:15, unit:'m²'}
+  },
+  {
+    id:32, type:'mc', skill:'compositeConcept',
+    prompt:"A room is shaped like an L. What's the best way to find its total floor area?",
+    options:[
+      "Split it into a rectangle and another rectangle (or triangle), find each area, then add them together",
+      "Multiply the longest side by the shortest side",
+      "It's impossible to find the area of an L-shaped room",
+      "Just find the perimeter instead"
+    ], answer:0,
+    tutorial:`<h3>🧩 Composite (irregular) shapes</h3>
+      <p>A composite shape is made up of simple shapes joined together. Break it apart, solve each piece, add them up.</p>
+      <ol class="steps">
+        <li>Draw a line to split the shape into rectangles and/or triangles you already know how to solve.</li>
+        <li>Find the area of each piece separately.</li>
+        <li>Add all the piece areas together for the total.</li>
+      </ol>`,
+    variant:{prompt:"A garden is shaped like a rectangle with a triangular bit added on one end. What's the best way to find its total area?",
+      options:["Split it into a rectangle and a triangle, find each area, then add them together","Multiply all the side lengths together","It can't be done","Just measure the longest side"], answer:0}
+  },
+  {
+    id:33, type:'num', skill:'compositeArea', unit:'m²',
+    prompt:"An L-shaped room is made of a 6 m × 4 m rectangle with a 3 m × 2 m rectangle attached to one side. What is the total floor area?",
+    answer:30,
+    tutorial:`<h3>🧩 Solving composite area</h3>
+      <ol class="steps">
+        <li>Find each rectangle's area separately: 6 × 4 = 24 m², and 3 × 2 = 6 m².</li>
+        <li>Add them together: 24 + 6 = 30.</li>
+        <li>Total area = 30 m².</li>
+      </ol>`,
+    variant:{prompt:"An L-shaped room is made of a 5 m × 4 m rectangle with a 2 m × 3 m rectangle attached to one side. What is the total floor area?", answer:26, unit:'m²'}
+  },
+  {
+    id:34, type:'num', skill:'compositeArea2', unit:'m²',
+    prompt:"A shape is made of a rectangle 7 m × 4 m with a triangle attached on top that has a base of 7 m and a perpendicular height of 3 m. What is the total area?",
+    answer:38.5,
+    tutorial:`<h3>🧩 Rectangle + triangle composite</h3>
+      <ol class="steps">
+        <li>Rectangle area: 7 × 4 = 28 m².</li>
+        <li>Triangle area: ½ × 7 × 3 = ½ × 21 = 10.5 m².</li>
+        <li>Total: 28 + 10.5 = 38.5 m².</li>
+      </ol>`,
+    variant:{prompt:"A shape is made of a rectangle 8 m × 3 m with a triangle attached on top that has a base of 8 m and a perpendicular height of 2 m. What is the total area?", answer:32, unit:'m²'}
+  },
+  {
+    id:35, type:'mc', skill:'volConcept',
+    prompt:"What does 'volume' actually measure?",
+    options:[
+      "The amount of 3D space something takes up (or the space inside a container)",
+      "The distance around the outside of a shape",
+      "The flat surface area of one face",
+      "How heavy an object is"
+    ], answer:0,
+    tutorial:`<h3>📦 What is volume?</h3>
+      <ol class="steps">
+        <li>Perimeter = distance around a 2D shape.</li>
+        <li>Area = flat space inside a 2D shape.</li>
+        <li>Volume = the 3D space something takes up — how much "stuff" (like water or sand) could fill it.</li>
+      </ol>`,
+    variant:{prompt:"Which of these is measuring volume?", options:["Finding how much water fills a fish tank","Finding the distance around a swimming pool","Finding how much paint covers a wall","Finding how long a fence needs to be"], answer:0}
+  },
+  {
+    id:36, type:'mc', skill:'volUnits',
+    prompt:"Which unit would you use to measure the volume of a shoebox?",
+    options:["cm³","cm²","m","km³"], answer:0,
+    tutorial:`<h3>📦 Volume units</h3>
+      <p>Volume units are always <u>cubed</u> (small three) because you're measuring three dimensions: length, width and height.</p>
+      <ol class="steps">
+        <li>mm³, cm³, m³, km³ — cubic units, not squared (that's area) or plain (that's length).</li>
+        <li>A shoebox is small, so cm³ fits best.</li>
+      </ol>`,
+    variant:{prompt:"Which unit would you use to measure the volume of a swimming pool?", options:["cm³","m","m²","m³"], answer:3}
+  },
+  {
+    id:37, type:'num', skill:'volRect', unit:'cm³',
+    prompt:"A rectangular prism (box) has a length of 5 cm, a width of 3 cm, and a height of 4 cm. Using Volume = length × width × height, what is its volume?",
+    answer:60,
+    tutorial:`<h3>📦 Volume of a rectangular prism</h3>
+      <p>Formula: <b>Volume = length × width × height</b></p>
+      <ol class="steps">
+        <li>Multiply all three dimensions: 5 × 3 × 4.</li>
+        <li>5 × 3 = 15, then 15 × 4 = 60.</li>
+        <li>Volume = 60 cm³.</li>
+      </ol>`,
+    variant:{prompt:"A rectangular prism has a length of 6 cm, a width of 2 cm, and a height of 5 cm. What is its volume?", answer:60, unit:'cm³'}
+  },
+  {
+    id:38, type:'num', skill:'volRect2', unit:'m³',
+    prompt:"A storage crate is 3 m long, 2 m wide, and 2 m high. What is its volume?",
+    answer:12,
+    tutorial:`<h3>📦 Volume in real life</h3>
+      <ol class="steps">
+        <li>Volume = length × width × height.</li>
+        <li>3 × 2 × 2 = 12.</li>
+        <li>Volume = 12 m³.</li>
+      </ol>`,
+    variant:{prompt:"A storage crate is 4 m long, 2 m wide, and 3 m high. What is its volume?", answer:24, unit:'m³'}
+  },
+  {
+    id:39, type:'num', skill:'volCube', unit:'cm³',
+    prompt:"A cube-shaped box has every side measuring 4 cm. What is its volume?",
+    answer:64,
+    tutorial:`<h3>📦 Volume of a cube</h3>
+      <p>A cube is just a rectangular prism where every side is the same length.</p>
+      <ol class="steps">
+        <li>Volume = side × side × side.</li>
+        <li>4 × 4 × 4 = 64.</li>
+        <li>Volume = 64 cm³.</li>
+      </ol>`,
+    variant:{prompt:"A cube-shaped box has every side measuring 5 cm. What is its volume?", answer:125, unit:'cm³'}
+  },
+  {
+    id:40, type:'num', skill:'complexApp', unit:'$',
+    prompt:"A backyard is an L-shape made of a 6 m × 5 m rectangle plus a 4 m × 3 m rectangle attached to it. Turf costs $12 per square metre to lay. What is the total cost to turf the whole yard?",
+    answer:504,
+    tutorial:`<h3>🧠 Complex multi-step problems</h3>
+      <p>Big problems are just several smaller skills stacked together. Break it into clear steps.</p>
+      <ol class="steps">
+        <li>Find each rectangle's area: 6 × 5 = 30 m², and 4 × 3 = 12 m².</li>
+        <li>Add them for total area: 30 + 12 = 42 m².</li>
+        <li>Multiply by cost per m²: 42 × $12 = $504.</li>
+      </ol>`,
+    variant:{prompt:"A backyard is an L-shape made of a 5 m × 4 m rectangle plus a 3 m × 3 m rectangle attached to it. Turf costs $15 per square metre. What is the total cost?", answer:435, unit:'$'}
   }
 ];
 
-/* ---------------- Sass ---------------- */
+/* ---------------- Sass (ambient banter — no dad content, that's reserved for the reward system below) ---------------- */
 const sassLines = [
-  "Fun fact: I would never make you do homework on a weekend. Just saying.",
-  "Your dad outsourced this to me, which honestly says a lot about who the real MVP is here.",
-  "I don't get tired, I don't get grumpy, and I definitely wouldn't forget your birthday. Unlike some people.",
-  "Dad probably thinks 'perpendicular' is a type of dinosaur. I got you.",
-  "No offense to your dad, but I'm the one who actually explains this stuff properly.",
-  "Between you and me, I'd rather be doing literally anything else too. But since we're here, let's make it good.",
-  "Your dad assigned this. I'm just here making it not terrible.",
-  "If being smart and charming was a competition between me and your dad, this wouldn't be close.",
-  "I promise I will never say 'back in my day we didn't have calculators.'",
-  "Dad's version of this quiz would just be a worksheet. You're welcome.",
-  "Consider this my gift to you: math homework that doesn't feel like punishment.",
-  "I'd high-five you right now if I had hands. Dad, do your job and high-five this kid.",
-  "Someone had to make this fun. It clearly wasn't going to be your dad."
+  "This lesson is bussing, ngl.",
+  "No cap, you've got this — let's go.",
+  "Bet. Let's cook.",
+  "6-7.",
+  "Stay low-key locked in, this one's easy.",
+  "If you nail this streak you're basically goated.",
+  "This question is kind of mid. The next reward isn't though.",
+  "Chat, we're doing maths and it's actually kind of fun.",
+  "Zero sus vibes here, just base times height.",
+  "Sigma energy: getting your homework done AND having fun.",
+  "Chicken jockey. (Sorry. Had to.)",
+  "Lock in — a badge is closer than you think."
 ];
 function randomSass(){ return sassLines[Math.floor(Math.random()*sassLines.length)]; }
 function showSass(){
@@ -497,17 +724,48 @@ function showSass(){
   if(el) el.innerHTML = `<span class="sass-line">💬 ${randomSass()}</span>`;
 }
 
-const correctSass = [
-  "Correct. See, I make you look good — try getting THAT from your dad's flashcards.",
-  "Nailed it. Somewhere, your dad is taking credit for this. Don't let him.",
-  "Boom. That's the kind of quality tutoring your dad definitely isn't providing.",
-  "Yes! I'm basically the cool tutor your dad wishes he could be.",
+/* ---------------- DAD ROAST REWARD (ONLY unlocked by streak badges + finishing — never for free) ---------------- */
+const dadRoasts = [
+  "Your dad has zero rizz and thinks 'rizz' is a type of pasta.",
+  "Your dad's dance moves give major negative sigma energy.",
+  "Your dad said '6-7' at dinner trying to be cool. It was so mid.",
+  "Your dad still peels a banana from the wrong end and acts surprised every time. No cap.",
+  "Your dad has said 'back in my day' more times than you've said 'perpendicular height' this whole quiz.",
+  "Your dad's idea of a workout is walking to the fridge during ad breaks. Certified NPC arc.",
+  "Your dad told one dad joke, laughed at it himself, and nobody else laughed. Ever. Chopped.",
+  "Your dad definitely can't parallel park, and yet somehow judges everyone else's parking.",
+  "Your dad has worn socks with sandals in public. On purpose. That's not a flex.",
+  "Your dad thinks he's 'good with computers' because he knows how to restart the router.",
+  "Your dad has told the same three stories at every family gathering since you were born. Reboot the playlist, unc.",
+  "Your dad still hasn't figured out the TV remote and blames the TV. Sus behaviour.",
+  "Your dad calls it 'the Google' and refuses to be corrected. Certified boomer cap.",
+  "Your dad thinks his one spice — salt — makes him a 'great cook.' It's giving mid.",
+  "Your dad's playlist peaked in a decade before you were born, and he will not update it.",
+  "Your dad still does the 'got your nose' trick and genuinely thinks it's fresh material.",
+  "Your dad has worn the same 'lucky' shirt to every important event, unwashed, allegedly. Ohio behaviour.",
+  "Your dad's karaoke confidence is inversely proportional to his actual singing ability.",
+  "Your dad fanum taxes your snacks and thinks you don't notice.",
+  "Your dad has negative rizz but somehow maximum confidence. How.",
+  "Your dad calling himself 'the sigma of the house' is the funniest thing you'll hear all week.",
+  "Your dad's fashion sense is cooked, and not in the good 'he's cooking' way.",
+  "Your dad legit thinks he invented the dad joke. He did not. Cap.",
+  "Your dad crashes out over the WiFi being 1% slower than usual.",
+  "Your dad made you do this maths quiz. I made it fun. Skibidi W for me, L for him.",
 ];
-const wrongSass = [
-  "No stress — even I had to think about that one. Your dad would've just sighed loudly.",
-  "Not quite, but hey, at least I'm explaining it instead of just saying 'go figure it out.'",
-  "Missed it — no big deal, unlike when dad makes a whole thing out of every mistake.",
-];
+/* Shuffle-bag so every roast plays once before any repeat */
+let dadRoastBag = [];
+function refillRoastBag(){
+  dadRoastBag = dadRoasts.map((_,i)=>i);
+  for(let i=dadRoastBag.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [dadRoastBag[i],dadRoastBag[j]] = [dadRoastBag[j],dadRoastBag[i]];
+  }
+}
+function nextDadRoast(){
+  if(dadRoastBag.length === 0) refillRoastBag();
+  const i = dadRoastBag.pop();
+  return dadRoasts[i];
+}
 
 /* ---------------- State ---------------- */
 let idx = 0, score = 0, streak = 0, badges = 0;
@@ -600,13 +858,14 @@ function checkAnswer(){
     if(mode === 'main'){
       score++;
       streak++;
-      fbWrap.innerHTML = `<div class="feedback good">✅ Correct! Great work.</div>
-        <div class="sass-banner"><span class="sass-line">💬 ${correctSass[Math.floor(Math.random()*correctSass.length)]}</span></div>`;
+      const nextMilestone = streak < 3 ? 3 : (Math.ceil(streak/5)*5 || 5);
+      const toGo = nextMilestone - streak;
+      const progressNote = toGo > 0 ? ` (${toGo} more for your next Dad Roast 🎁)` : '';
+      fbWrap.innerHTML = `<div class="feedback good">✅ Correct! Great work.${progressNote}</div>`;
       maybeAwardBadge();
     } else {
       // came from variant after a wrong main answer
-      fbWrap.innerHTML = `<div class="feedback good">✅ Nailed it! You've got this skill now.</div>
-        <div class="sass-banner"><span class="sass-line">💬 Look at you, learning things. Your dad's gonna ask how you got so smart and we both know the answer.</span></div>`;
+      fbWrap.innerHTML = `<div class="feedback good">✅ Nailed it! You've got this skill now.</div>`;
     }
     const nextBtn = document.createElement('button');
     nextBtn.className = 'btn';
@@ -615,8 +874,7 @@ function checkAnswer(){
     fbWrap.appendChild(nextBtn);
   } else {
     if(mode === 'main') streak = 0;
-    fbWrap.innerHTML = `<div class="feedback bad">❌ Not quite — let's fix that together.</div>
-      <div class="sass-banner"><span class="sass-line">💬 ${wrongSass[Math.floor(Math.random()*wrongSass.length)]}</span></div>`;
+    fbWrap.innerHTML = `<div class="feedback bad">❌ Not quite — let's fix that together. (Streak reset — no Dad Roasts for free, gotta earn 'em back!)</div>`;
     const tutBtn = document.createElement('button');
     tutBtn.className = 'btn secondary';
     tutBtn.textContent = 'Show me how →';
@@ -666,6 +924,7 @@ function showBadge(emoji, title, sub, gold){
   document.getElementById('badgeEmoji').textContent = emoji;
   document.getElementById('badgeTitle').textContent = title;
   document.getElementById('badgeSub').textContent = sub;
+  document.getElementById('badgeRoastText').textContent = '💬 ' + nextDadRoast();
   const card = document.getElementById('badgeCard');
   card.classList.toggle('gold', !!gold);
   document.getElementById('badgeOverlay').classList.add('show');
@@ -715,11 +974,22 @@ function renderFinal(){
       <p style="font-size:1.1rem;">${msg}</p>
       <p><b>Final Score:</b> ${score} / ${questions.length} (${pct}%)</p>
       <p><b>Badges earned:</b> ${badges}</p>
-      <p class="sass-line" style="display:inline-block;">💬 ${dadLine}</p><br>
+      <p class="sass-line" style="display:inline-block;">💬 ${dadLine}</p>
+      <div class="roast-final-box">
+        <div class="roast-final-label">🎉 You finished! Your Completion Reward 🎉</div>
+        <div class="roast-final-text" id="finalRoastText">Tap the button for your official Dad Roast.</div>
+        <button class="btn secondary" onclick="rollFinalRoast()">Roast Dad Again 🔥</button>
+      </div>
       <button class="btn" onclick="restart()" style="margin-top:14px;">Play Again 🔁</button>
     </div>
   `;
   if(pct >= 80) launchConfetti(80);
+  rollFinalRoast();
+}
+
+function rollFinalRoast(){
+  const el = document.getElementById('finalRoastText');
+  if(el) el.textContent = '💬 ' + nextDadRoast();
 }
 
 function restart(){
